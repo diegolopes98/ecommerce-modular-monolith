@@ -1,0 +1,37 @@
+services:
+  postgresql:
+    image: postgres:16
+    container_name: ecommerce-postgresql
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: ecommerce
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d ecommerce"]
+      interval: 5s
+      timeout: 1s
+      retries: 5
+      start_period: 5s
+    volumes:
+      - ${COMPOSE_PROJECT_DIR:-.}/.compose/postgresql:/var/lib/postgresql/data
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: ecommerce-otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    ports:
+      - "4317"
+      - "4318"
+      - "8888:8888"
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+
+  grafana-lgtm:
+    image: 'grafana/otel-lgtm:latest'
+    container_name: ecommerce-grafana-lgtm
+    ports:
+      - '3000:3000'
+      - '4317:4317'
+      - '4318:4318'

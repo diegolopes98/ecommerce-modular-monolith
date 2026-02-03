@@ -1,0 +1,19 @@
+meta {
+  name: Get Item Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8080/api/v1/catalog/items/:id
+  body: none
+  auth: inherit
+}
+
+params:path {
+  id: 5c2e9dd7-f4ce-42c3-8142-e703d5560941
+}
+
+settings {
+  encodeUrl: true
+}
